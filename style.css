@@ -1,0 +1,482 @@
+:root {
+  color-scheme: dark;
+  --bg: #05070b;
+  --panel: #10151d;
+  --panel-strong: #171e28;
+  --line: #293341;
+  --text: #f4f7fb;
+  --muted: #9aa8b8;
+  --blue: #39a9ff;
+  --green: #52e38b;
+  --yellow: #ffd23f;
+  --red: #ff5264;
+  --safe-top: max(14px, env(safe-area-inset-top));
+  --safe-bottom: max(14px, env(safe-area-inset-bottom));
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--bg);
+}
+
+body {
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+  transition: background-color 180ms ease;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+#app {
+  --accent: var(--blue);
+  min-height: 100svh;
+  padding: var(--safe-top) clamp(16px, 4vw, 44px) var(--safe-bottom);
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  gap: clamp(12px, 2.6vh, 26px);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+body.mode-down #app {
+  --accent: var(--green);
+}
+
+body.mode-warning #app {
+  --accent: var(--yellow);
+}
+
+body.mode-finished #app {
+  --accent: var(--red);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 38px;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(18px, 3vw, 26px);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.icon-button {
+  min-width: 48px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #0b0f15;
+}
+
+.mode-button {
+  min-height: 52px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: clamp(15px, 3vw, 18px);
+  font-weight: 700;
+}
+
+.mode-button.is-active {
+  background: var(--panel-strong);
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.timer-panel {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 18px);
+  padding: 10px 0;
+}
+
+.timer-label,
+.timer-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(14px, 2.5vw, 18px);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.timer-status {
+  color: var(--accent);
+}
+
+.timer-display {
+  width: 100%;
+  color: var(--accent);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: clamp(52px, 16vw, 178px);
+  font-weight: 700;
+  letter-spacing: -.065em;
+  line-height: .96;
+  text-align: center;
+  text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 30%, transparent);
+  white-space: nowrap;
+}
+
+.settings-panel {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+}
+
+.setting-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.setting-hint {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.time-pickers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.time-picker-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.time-picker {
+  --picker-row-height: 48px;
+  position: relative;
+  width: 100%;
+  height: calc(var(--picker-row-height) * 3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #080b10;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.time-picker::-webkit-scrollbar {
+  display: none;
+}
+
+.time-picker::after {
+  position: absolute;
+  z-index: 2;
+  inset: var(--picker-row-height) 0 auto;
+  height: var(--picker-row-height);
+  border-top: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  content: "";
+  pointer-events: none;
+  opacity: .9;
+}
+
+.picker-spacer {
+  height: var(--picker-row-height);
+  flex: 0 0 var(--picker-row-height);
+  pointer-events: none;
+}
+
+.picker-option {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: var(--picker-row-height);
+  flex: 0 0 var(--picker-row-height);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #657386;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: var(--picker-row-height);
+  scroll-snap-align: center;
+  text-align: center;
+}
+
+.picker-option.is-selected {
+  color: var(--text);
+  font-size: 25px;
+}
+
+.time-picker-wrap > span {
+  line-height: 1;
+}
+
+/* Keep the scroll wheel usable with a mouse as well as a touch gesture. */
+.time-picker:focus-visible {
+  outline-color: var(--accent);
+}
+
+.secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.45fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.secondary-button {
+  min-height: 46px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.handoff-button {
+  border-color: color-mix(in srgb, var(--blue) 55%, var(--line));
+  color: var(--blue);
+}
+
+.controls {
+  width: 100%;
+}
+
+.primary-actions {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 12px;
+}
+
+.action-button {
+  min-height: clamp(60px, 9vh, 82px);
+  border-radius: 16px;
+  font-size: clamp(18px, 4vw, 26px);
+  font-weight: 800;
+}
+
+.action-button.primary {
+  background: var(--accent);
+  color: #05070b;
+}
+
+.action-button.danger {
+  border: 2px solid #4a2932;
+  background: #1b1116;
+  color: #ff92a0;
+}
+
+.message {
+  min-height: 20px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.screen-note {
+  margin: 0;
+  color: #667486;
+  font-size: 12px;
+  text-align: center;
+}
+
+.finished-overlay {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(120 0 15 / 82%);
+  animation: alarm-pulse 900ms ease-in-out infinite alternate;
+}
+
+.finished-card {
+  width: min(100%, 460px);
+  padding: 28px;
+  border: 2px solid var(--red);
+  border-radius: 24px;
+  background: #18070b;
+  text-align: center;
+  box-shadow: 0 0 50px rgb(255 82 100 / 45%);
+}
+
+.finished-mark {
+  margin-bottom: 24px;
+  color: #fff;
+  font-size: clamp(38px, 10vw, 64px);
+  font-weight: 900;
+}
+
+.finished-card .action-button {
+  width: 100%;
+  min-height: 60px;
+}
+
+.finished-card .action-button.primary {
+  background: var(--red);
+  color: #05070b;
+}
+
+@keyframes alarm-pulse {
+  from { background: rgb(120 0 15 / 75%); }
+  to { background: rgb(255 0 30 / 28%); }
+}
+
+#app.is-visual-only {
+  grid-template-rows: 1fr;
+  gap: 0;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+.is-visual-only .topbar {
+  position: absolute;
+  z-index: 2;
+  top: var(--safe-top);
+  right: clamp(16px, 4vw, 44px);
+}
+
+.is-visual-only .topbar h1,
+.is-visual-only .mode-switch,
+.is-visual-only .settings-panel,
+.is-visual-only .controls,
+.is-visual-only .screen-note,
+.is-visual-only .timer-label,
+.is-visual-only .timer-status {
+  display: none;
+}
+
+.is-visual-only .timer-panel {
+  min-height: calc(100svh - var(--safe-top) - var(--safe-bottom));
+}
+
+.is-visual-only .timer-display {
+  font-size: clamp(60px, 21vw, 250px);
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  #app {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 8px 20px;
+    grid-template-columns: minmax(180px, .6fr) minmax(0, 2fr);
+  }
+
+  .topbar,
+  .mode-switch,
+  .screen-note {
+    grid-column: 1 / -1;
+  }
+
+  .timer-panel {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    flex-direction: row;
+    gap: 24px;
+  }
+
+  .timer-label,
+  .timer-status {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .timer-display {
+    font-size: clamp(50px, 18vh, 130px);
+  }
+
+  .settings-panel,
+  .controls {
+    grid-row: 4;
+  }
+
+  .settings-panel {
+    grid-column: 1;
+  }
+
+  .controls {
+    grid-column: 2;
+  }
+
+  .screen-note {
+    grid-row: 5;
+  }
+}
+
+@media (min-width: 700px) {
+  #app {
+    gap: 18px;
+  }
+
+  .settings-panel {
+    padding: 18px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#05070b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="学習タイマー">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./style.css?v=6">
+  <title>学習タイマー</title>
+</head>
+<body class="mode-up">
+  <main id="app" aria-live="polite">
+    <header class="topbar">
+      <h1>学習タイマー</h1>
+      <button id="visual-mode-button" class="icon-button" type="button" aria-label="時間だけを表示" title="時間だけを表示">⛶</button>
+    </header>
+
+    <nav class="mode-switch" aria-label="タイマーモード">
+      <button class="mode-button is-active" type="button" data-mode="up">運動・手伝い</button>
+      <button class="mode-button" type="button" data-mode="down">ゲーム時間</button>
+    </nav>
+
+    <section class="timer-panel" aria-label="タイマー">
+      <p id="timer-label" class="timer-label">運動・手伝いの時間</p>
+      <div id="timer-display" class="timer-display" role="timer" aria-label="00時間00分00秒">00:00:00</div>
+      <p id="timer-status" class="timer-status">待機中</p>
+    </section>
+
+    <section id="countdown-settings" class="settings-panel" aria-label="ゲーム時間の設定" hidden>
+      <div class="setting-heading">
+        <span>ゲーム時間を設定</span>
+        <span class="setting-hint">または運動・手伝いの時間を引き継ぐ</span>
+      </div>
+      <div class="time-pickers" aria-label="ゲーム時間の入力">
+        <label class="time-picker-wrap">
+          <div id="hours-picker" class="time-picker" data-unit="hours" role="listbox" tabindex="0" aria-label="時間" aria-valuemin="0" aria-valuemax="99" aria-valuenow="0"></div>
+          <span>時間</span>
+        </label>
+        <label class="time-picker-wrap">
+          <div id="minutes-picker" class="time-picker" data-unit="minutes" role="listbox" tabindex="0" aria-label="分" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0"></div>
+          <span>分</span>
+        </label>
+        <label class="time-picker-wrap">
+          <div id="seconds-picker" class="time-picker" data-unit="seconds" role="listbox" tabindex="0" aria-label="秒" aria-valuemin="0" aria-valuemax="59" aria-valuenow="0"></div>
+          <span>秒</span>
+        </label>
+      </div>
+      <div class="secondary-actions">
+        <button id="set-time-button" class="secondary-button" type="button">この時間に設定</button>
+        <button id="handoff-button" class="secondary-button handoff-button" type="button">運動・手伝いの時間を引き継ぐ</button>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="操作">
+      <div class="primary-actions">
+        <button id="start-pause-button" class="action-button primary" type="button">スタート</button>
+        <button id="reset-button" class="action-button danger" type="button">リセット</button>
+      </div>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="screen-note">この画面を開いている端末で時間を共有します</p>
+  </main>
+
+  <div id="finished-overlay" class="finished-overlay" hidden>
+    <div class="finished-card">
+      <div class="finished-mark">時間です</div>
+      <button id="dismiss-finished-button" class="action-button primary" type="button">確認</button>
+    </div>
+  </div>
+
+  <script src="./app.js?v=6" defer></script>
+</body>
+</html>
